@@ -548,7 +548,7 @@ const SG={cs:42,x0:22,yb:262};
 const cardRect=i=>({x:418+(i%5)*84,y:58+((i/5)|0)*104,w:78,h:98});
 const stashRect=i=>({x:22+i*48,y:324,w:42,h:42});
 const kindLabel=t=>t==='space'?'SPACE':ITEMS[t].kind==='weapon'?(ITEMS[t].traj==='arc'?'ARC':'DIRECT'):ITEMS[t].kind==='armor'?'ARMOR':'SUPPORT';
-function miniTank(tk,pal){ctx.save();ctx.translate(394,0);ctx.scale(-1,1);const g={cs:13,x0:6,yb:340};drawTank(ctx,tk,tk.pieces,g,pal,{t:G.t,flip:true});ctx.restore()}
+function miniTank(tk,pal){ctx.save();ctx.translate(414,-120);ctx.scale(-2,2);const g={cs:13,x0:6,yb:170};drawTank(ctx,tk,tk.pieces,g,pal,{t:G.t,flip:true});ctx.restore()}
 function drawShop(){
   const tk=G.tanks[0],ssel=sel();
   // top bar
@@ -574,7 +574,7 @@ function drawShop(){
     const s=tk.stash[i];if(s&&!(G.drag&&G.drag.from==='s'&&G.drag.slot===i)){const d=ITEMS[s.type],k=Math.min(36/d.w,36/d.h);drawItem(ctx,s.type,r.x+(r.w-d.w*k)/2,r.y+(r.h-d.h*k)/2,k,s.level,G.t,{});badge(ctx,r.x+1,r.y+1,s.level);
       if(ssel&&ssel.stash===i){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);rrp(ctx,r.x,r.y,r.w,r.h,6);ctx.stroke();ctx.setLineDash([])}}}}
   // bot mini
-  txt('BOT TANK',292,316,9,'#e0a0a0','left','800');drawCoin(364,313,5);txt(String(G.coins[1]),372,317,10,'#fff','left','800');
+  txt('BOT TANK',306,152,9,'#e0a0a0','left','800');drawCoin(374,149,5);txt(String(G.coins[1]),382,153,10,'#fff','left','800');
   miniTank(G.tanks[1],PAL[1]);
   // shop panel
   rrp(ctx,410,50,426,334,14);ctx.fillStyle='rgba(54,70,60,.92)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#1f2a24';ctx.stroke();
