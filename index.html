@@ -44,8 +44,8 @@ const W=844,H=390,GROUND=326;
 const CFG={
   startCoins:14, income:14, loserBonus:3, winsToWin:5,
   cellHp:90, enrageStart:25, enrageRate:0.07, timeLimit:90,
-  cols:6, rows:4, startCols:[2,3,4], startRows:[0,1],
-  spaceBase:4, spaceStep:.5, stashSize:3, useStash:true, shopSize:10, spaceChance:0.08,
+  cols:5, rows:4, startCols:[1,2,3], startRows:[0,1],
+  spaceBase:4, spaceStep:.5, stashSize:3, useStash:true, shopSize:9, spaceChance:0.08,
   lvlMul:[1,1.5,2.5],
   reticleSpeed:360, botReticleSpeed:135,
   cannon:{dmg:14,cd:1.3,spread:2.5,speed:420}
@@ -234,7 +234,7 @@ function badge(c,x,y,lv){if(lv<2)return;c.save();rrp(c,x,y,17,11,3);c.fillStyle=
 /* ======================================================================
    TANK DRAWING (local coords, facing right, front = +x)
    ====================================================================== */
-function bounds(tk){let a=99,b=-1;for(let c=0;c<CFG.cols;c++)for(let r=0;r<CFG.rows;r++)if(tk.u[c][r]){a=Math.min(a,c);b=Math.max(b,c)}if(b<0){a=2;b=4}return{minC:a,maxC:b}}
+function bounds(tk){let a=99,b=-1;for(let c=0;c<CFG.cols;c++)for(let r=0;r<CFG.rows;r++)if(tk.u[c][r]){a=Math.min(a,c);b=Math.max(b,c)}if(b<0){a=1;b=3}return{minC:a,maxC:b}}
 function drawHull(c,L,R,yb,s,pal,o){
   const tl=L-13*s,tr=R+15*s;
   rrp(c,tl,yb+12*s,tr-tl,26*s,13*s);fs(c,'#2b2b2e',2);
@@ -545,10 +545,10 @@ function statLines(type,lv){if(type==='space')return['Unlock +1 cell next to you
   if(d.coins)a.push('+'+d.coins[lv-1]+' coins per round');
   a.push('HP '+Math.round(d.hp*m)+'  ·  '+d.w+'×'+d.h+' cells'+(d.kind==='weapon'?'  ·  '+(d.traj==='arc'?'ARC':'DIRECT'):''));return a}
 const SG={cs:42,x0:22,yb:262};
-const cardRect=i=>({x:418+(i%5)*84,y:58+((i/5)|0)*104,w:78,h:98});
+const cardRect=i=>({x:474+(i%3)*80,y:58+((i/3)|0)*106,w:74,h:100});
 const stashRect=i=>({x:22+i*48,y:324,w:42,h:42});
 const kindLabel=t=>t==='space'?'SPACE':ITEMS[t].kind==='weapon'?(ITEMS[t].traj==='arc'?'ARC':'DIRECT'):ITEMS[t].kind==='armor'?'ARMOR':'SUPPORT';
-function miniTank(tk,pal){ctx.save();ctx.translate(414,-120);ctx.scale(-2,2);const g={cs:13,x0:6,yb:170};drawTank(ctx,tk,tk.pieces,g,pal,{t:G.t,flip:true});ctx.restore()}
+function miniTank(tk,pal){const cs=36,b=bounds(tk);ctx.save();ctx.translate(284+(b.maxC+1)*cs,0);ctx.scale(-1,1);const g={cs,x0:0,yb:262};drawTank(ctx,tk,tk.pieces,g,pal,{t:G.t,flip:true});ctx.restore()}
 function drawShop(){
   const tk=G.tanks[0],ssel=sel();
   // top bar
@@ -574,11 +574,11 @@ function drawShop(){
     const s=tk.stash[i];if(s&&!(G.drag&&G.drag.from==='s'&&G.drag.slot===i)){const d=ITEMS[s.type],k=Math.min(36/d.w,36/d.h);drawItem(ctx,s.type,r.x+(r.w-d.w*k)/2,r.y+(r.h-d.h*k)/2,k,s.level,G.t,{});badge(ctx,r.x+1,r.y+1,s.level);
       if(ssel&&ssel.stash===i){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);rrp(ctx,r.x,r.y,r.w,r.h,6);ctx.stroke();ctx.setLineDash([])}}}}
   // bot mini
-  txt('BOT TANK',306,152,9,'#e0a0a0','left','800');drawCoin(374,149,5);txt(String(G.coins[1]),382,153,10,'#fff','left','800');
+  txt('BOT TANK',300,346,9,'#e0a0a0','left','800');drawCoin(368,343,5);txt(String(G.coins[1]),376,347,10,'#fff','left','800');
   miniTank(G.tanks[1],PAL[1]);
   // shop panel
-  rrp(ctx,410,50,426,334,14);ctx.fillStyle='rgba(54,70,60,.92)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#1f2a24';ctx.stroke();
-  rrp(ctx,414,54,418,208,10);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fill();
+  rrp(ctx,466,50,370,334,14);ctx.fillStyle='rgba(54,70,60,.92)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#1f2a24';ctx.stroke();
+  rrp(ctx,470,54,248,326,10);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fill();
   for(let i=0;i<CFG.shopSize;i++){const cd=G.shop[i],r=cardRect(i),taken=cd.by>=0,isSel=G.sel&&G.sel.k==='card'&&G.sel.i===i;
     const afford=G.coins[0]>=cardCost(cd,0);
     ctx.save();if(taken)ctx.globalAlpha=.38;
@@ -587,26 +587,25 @@ function drawShop(){
     if(cd.type==='space'){const k=22,ox=r.x+r.w/2-cd.w*k/2,oy=r.y+22+(50-cd.h*k)/2;for(let a=0;a<cd.w;a++)for(let b=0;b<cd.h;b++){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='#7dff9a';ctx.fillStyle='rgba(90,255,140,.14)';ctx.lineWidth=1.8;rrp(ctx,ox+a*k+1,oy+b*k+1,k-2,k-2,3);ctx.fill();ctx.stroke();ctx.restore()}
       ctx.fillStyle='#7dff9a';const cx=ox+cd.w*k/2,cy=oy+cd.h*k/2;ctx.fillRect(cx-2,cy-7,4,14);ctx.fillRect(cx-7,cy-2,14,4)}
     else{const d=ITEMS[cd.type],k=Math.min(25,50/Math.max(d.w,d.h)*(d.w*d.h>=3?.95:1)),w=d.w*k,h=d.h*k;drawItem(ctx,cd.type,r.x+(r.w-w)/2,r.y+22+(50-h)/2,k,1,G.t,{})}
-    txt(cd.type==='space'?'Space '+cd.w+'×'+cd.h:ITEMS[cd.type].name,r.x+r.w/2,r.y+r.h-19,cd.type==='gatling'||cd.type==='radar'?9:10,'#fff','center','800');
+    txt(cd.type==='space'?'Space '+cd.w+'×'+cd.h:ITEMS[cd.type].name,r.x+r.w/2,r.y+r.h-19,cd.type==='gatling'?9:cd.type==='radar'?8:10,'#fff','center','800');
     txt(kindLabel(cd.type),r.x+r.w/2,r.y+r.h-7,8,'#9fb0a4','center','700');
     rrp(ctx,r.x+4,r.y+4,38,16,8);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill();drawCoin(r.x+12,r.y+12,5);txt(String(cardCost(cd,0)),r.x+19,r.y+16,11,afford?'#fff':'#ff7b6b','left','900');
     ctx.restore();
     if(taken){ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate(-.35);txt(cd.by===0?'YOURS':'BOT',0,5,15,cd.by===0?'#c8d27c':'#e0a0a0','center','900',{w:4,c:'#000'});ctx.restore()}}
-  // info panel
-  rrp(ctx,414,270,418,110,10);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
-  if(ssel){const sc0=ssel.card,d=ssel.type==='space'?{name:'Space '+sc0.w+'×'+sc0.h,desc:'Unlock '+(sc0.w*sc0.h)+' more cell'+(sc0.w*sc0.h>1?'s':'')+' in a '+sc0.w+'×'+sc0.h+' block, touching your tank. Drag it to the spot you want.'}:ITEMS[ssel.type];
-    txt(d.name+(ssel.type!=='space'&&ssel.level>1?'  L'+ssel.level:''),424,292,16,'#fff','left','900');
-    const y2=wrap(d.desc,424,310,268,12,10.5,'#cfd8d2');
-    const ls=ssel.type==='space'?['+'+(sc0.w*sc0.h)+' cells · cost rises as your tank grows']:statLines(ssel.type,ssel.level);ls.forEach((l,i)=>txt(l,424,y2+17+i*13,10.5,'#ffe28a','left','700'));
-    if(ssel.type!=='space'&&ssel.level<3&&!ssel.card){const nx=statLines(ssel.type,ssel.level+1);txt('Merge → '+nx[0],424,372,9.5,'#74d7ff','left','700')}
-  }else{txt('Tap a card to inspect · drag it onto your tank',424,296,13,'#9fb0a4','left','700');wrap('Buy on your turn. Pass = no more buying this round. Empty cells have 90 HP and act as cover; destroy ALL cells to win.',424,316,268,12,10.5,'#8f9a92')}
-  // action buttons
-  if(G.ready){btn('fight',712,278,114,96,'FIGHT!',{c1:'#ffe46b',c2:'#e0a014',size:20,en:!G.unlock});
-    const un=tk.stash.filter(Boolean).length;if(un)txt(un+' unplaced',769,272,9,'#ffb04a','center','800')}
+  // right column: buttons on top, info below
+  if(G.ready){btn('fight',724,58,106,86,'FIGHT!',{c1:'#ffe46b',c2:'#e0a014',size:20,en:!G.unlock});
+    const un=tk.stash.filter(Boolean).length;if(un)txt(un+' unplaced',777,155,9,'#ffb04a','center','800')}
   else{const cd=ssel&&ssel.card,can=cd&&cd.by<0&&G.turn===0&&!G.unlock&&G.coins[0]>=cardCost(cd,0);
-    btn('buy',712,276,114,48,cd&&cd.by<0?'BUY':'BUY',{en:!!can,size:17,sub:cd&&cd.by<0?(x,y)=>{}:null});
-    if(cd&&cd.by<0){drawCoin(748,308,5);txt(String(cardCost(cd,0)),756,312,11,can?'#fff':'#a7abb2','left','900')}
-    btn('pass',712,332,114,42,'PASS',{c1:'#ff9a5a',c2:'#d4561e',en:G.turn===0&&!G.unlock&&!G.passed[0],size:15})}
+    btn('buy',724,58,106,52,'BUY',{en:!!can,size:17,sub:()=>{}});
+    if(cd&&cd.by<0){drawCoin(764,98,5);txt(String(cardCost(cd,0)),772,102,11,can?'#fff':'#a7abb2','left','900')}
+    btn('pass',724,118,106,34,'PASS',{c1:'#ff9a5a',c2:'#d4561e',en:G.turn===0&&!G.unlock&&!G.passed[0],size:14})}
+  rrp(ctx,724,160,106,216,10);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
+  if(ssel){const sc0=ssel.card,d=ssel.type==='space'?{name:'Space '+sc0.w+'×'+sc0.h,desc:'Unlock '+(sc0.w*sc0.h)+' more cell'+(sc0.w*sc0.h>1?'s':'')+' touching your tank. Drag it where you want it.'}:ITEMS[ssel.type];
+    txt(d.name+(ssel.type!=='space'&&ssel.level>1?'  L'+ssel.level:''),731,180,12.5,'#fff','left','900');
+    let y2=wrap(d.desc,731,196,94,11.5,9.5,'#cfd8d2');
+    const ls=ssel.type==='space'?['+'+(sc0.w*sc0.h)+' cells · cost rises as your tank grows']:statLines(ssel.type,ssel.level);ls.forEach(l=>{y2=wrap(l,731,y2+14,94,11.5,9.5,'#ffe28a')});
+    if(ssel.type!=='space'&&ssel.level<3&&!ssel.card){const nx=statLines(ssel.type,ssel.level+1);wrap('Merge → '+nx[0],731,y2+14,94,11.5,9,'#74d7ff')}
+  }else{txt('Tap a card to inspect',731,180,10.5,'#9fb0a4','left','700');wrap('Drag it onto your tank to buy. Pass = no more buying this round. Empty cells have 90 HP and act as cover; destroy ALL cells to win.',731,196,94,11.5,9.5,'#8f9a92')}
   // toast
   if(G.toast){const a=Math.min(1,G.toast.t*3);ctx.globalAlpha=a;rrp(ctx,22,50,260,20,10);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fill();txt(G.toast.text,152,64,11,'#fff','center','800');ctx.globalAlpha=1}
   // drag overlay
@@ -704,10 +703,10 @@ function drawResult(){drawFight();ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0
   else{wrap(win?'Your tank design outlasted the bot. Nice.':'Rebuild smarter: armor up front, mortars for the back.',300,196,244,16,13,'#cfd8d2');btn('again',342,262,160,50,'PLAY AGAIN',{c1:'#ffe46b',c2:'#e0a014',size:17})}}
 let DEMO=null;
 function drawMenu(){drawBG();
-  if(!DEMO){DEMO=newTank();for(let c=0;c<CFG.cols;c++)for(let r=0;r<CFG.rows;r++)DEMO.u[c][r]=c>=1&&c<=5&&r<=2;
-    DEMO.pieces=[{id:1,type:'plate',c:5,r:0,level:2},{id:2,type:'cannon',c:3,r:0,level:1},{id:3,type:'gatling',c:3,r:2,level:2},{id:4,type:'repair',c:2,r:0,level:1},{id:5,type:'mortar',c:1,r:0,level:1},{id:6,type:'sniper',c:4,r:2,level:3},{id:7,type:'ammo',c:2,r:1,level:1},{id:8,type:'rifleman',c:5,r:2,level:1},{id:9,type:'shield',c:1,r:2,level:1}]}
-  ctx.save();drawTank(ctx,DEMO,DEMO.pieces,{cs:42,x0:480,yb:262},PAL[0],{t:G.t,wheel:G.t*.4,bob:Math.sin(G.t*30)*.4});ctx.restore();
-  for(const p of DEMO.pieces)badge(ctx,480+p.c*42+2,262-(p.r+ITEMS[p.type].h)*42+2,p.level);
+  if(!DEMO){DEMO=newTank();for(let c=0;c<CFG.cols;c++)for(let r=0;r<CFG.rows;r++)DEMO.u[c][r]=c<=4&&r<=2;
+    DEMO.pieces=[{id:1,type:'plate',c:4,r:0,level:2},{id:2,type:'cannon',c:2,r:0,level:1},{id:3,type:'gatling',c:2,r:2,level:2},{id:4,type:'repair',c:1,r:0,level:1},{id:5,type:'mortar',c:0,r:0,level:1},{id:6,type:'sniper',c:3,r:2,level:3},{id:7,type:'ammo',c:1,r:1,level:1},{id:8,type:'rifleman',c:4,r:2,level:1},{id:9,type:'shield',c:0,r:2,level:1}]}
+  ctx.save();drawTank(ctx,DEMO,DEMO.pieces,{cs:42,x0:500,yb:262},PAL[0],{t:G.t,wheel:G.t*.4,bob:Math.sin(G.t*30)*.4});ctx.restore();
+  for(const p of DEMO.pieces)badge(ctx,500+p.c*42+2,262-(p.r+ITEMS[p.type].h)*42+2,p.level);
   txt('TANK MERGE',60,110,50,'#fff','left','900',{w:9,c:'#000'});txt('PvP  ·  PROTOTYPE',64,138,18,'#ffd34d','left','900',{w:5,c:'#000'});
   const L=['Buy gear and space from a shared shop, then fight.','Merge two identical items → one stronger item, same size.','Back cells are safer from direct fire. Arcing weapons reach them.','Tap to aim. First to '+CFG.winsToWin+' round wins takes the war.'];
   L.forEach((l,i)=>txt('•  '+l,64,176+i*20,12,'#cfd8e6','left','600'));
